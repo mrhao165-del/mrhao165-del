@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:1a1b27,50:24283b,100:7aa2f7&height=210&section=header&text=Dang%20Gia%20Hao&fontSize=46&fontColor=c0caf5&fontAlignY=38&desc=AI%20%26%20Data%20Systems%20Engineer%20%E2%80%A2%20RAG%20%7C%20Multi-Agent%20%7C%20Big%20Data&descAlignY=60&descSize=16&animation=fadeIn" width="100%" />
-
 <a href="https://github.com/mrhao165-del">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=18&duration=3200&pause=1000&color=7AA2F7&center=true&vCenter=true&width=680&lines=Building+Source-Grounded+Multi-Agent+RAG+Systems;Engineering+CPU-First+NLP+%26+Deterministic+Guardrails;Scaling+Big+Data+Analytics+with+Apache+Spark+%26+Parquet" alt="Typing SVG" />
 </a>
