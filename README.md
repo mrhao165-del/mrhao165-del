@@ -10,7 +10,7 @@
 
 <p>
   <a href="https://github.com/mrhao165-del?tab=repositories">
-    <img src="https://img.shields.io/badge/Repositories-18-7aa2f7?style=flat-square&logo=github&logoColor=white" alt="Repositories" />
+    <img src="https://img.shields.io/badge/Repositories-8-7aa2f7?style=flat-square&logo=github&logoColor=white" alt="Repositories" />
   </a>
   <img src="https://img.shields.io/badge/Focus-LLM_Systems_%7C_Data_Engineering-9ece6a?style=flat-square" alt="Focus" />
   <img src="https://img.shields.io/badge/Location-Ho_Chi_Minh_City%2C_VN-bb9af7?style=flat-square" alt="Location" />
