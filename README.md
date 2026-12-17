@@ -143,28 +143,6 @@ I am an **AI & Data Systems Engineer** based in Ho Chi Minh City, focused on bui
 
 ---
 
-### GitHub Analytics
-
-<p align="center">
-  <!-- STATS:YEARLY:START -->
-  <img src="https://img.shields.io/badge/2026_Contributions-236-9ece6a?style=flat-square&logo=github&logoColor=white" alt="2026 Contributions" />
-  <img src="https://img.shields.io/badge/2026_Repos-9-7aa2f7?style=flat-square&logo=github&logoColor=white" alt="2026 Repos" />
-  <img src="https://img.shields.io/badge/2026_PRs-8-bb9af7?style=flat-square&logo=github&logoColor=white" alt="2026 PRs" />
-  <img src="https://img.shields.io/badge/Total_Stars-9-e0af68?style=flat-square&logo=github&logoColor=white" alt="Total Stars" />
-  <!-- STATS:YEARLY:END -->
-</p>
-
-<div align="center">
-  <img height="175" src="./assets/github-stats.svg" alt="GitHub Stats" />
-  <img height="175" src="./assets/top-langs.svg" alt="Top Languages" />
-</div>
-
-<div align="center">
-  <img src="./assets/streak-stats.svg" alt="GitHub Streak" />
-</div>
-
----
-
 <div align="center">
   <sub>Open to AI/ML Engineering, LLM Systems, and Data Engineering opportunities.</sub>
 </div>
