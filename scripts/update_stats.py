@@ -282,7 +282,43 @@ def validate_svg(text: str, required_markers: tuple[str, ...]) -> tuple[bool, st
     return True, "ok"
 
 
-def fetch_and_save_card(card: dict) -> bool:
+def postprocess_svg(
+    filename: str,
+    text: str,
+    year: int,
+    yearly: dict[str, int] | None,
+) -> str:
+    """Scope third-party SVG labels to the current calendar year."""
+    if filename == "github-stats.svg":
+        return text.replace("Contributed to (last year):", f"Contributed to ({year}):")
+
+    if filename == "streak-stats.svg":
+        if yearly is not None:
+            text = re.sub(
+                r"(<!-- Total Contributions big number -->.*?<text[^>]*>\s*)([\d,]+)(\s*</text>)",
+                rf"\g<1>{yearly['contributions']}\g<3>",
+                text,
+                count=1,
+                flags=re.DOTALL,
+            )
+        text = re.sub(
+            r"(<!-- Total Contributions label -->.*?<text[^>]*>\s*)Total Contributions(\s*</text>)",
+            rf"\g<1>{year} Contributions\g<2>",
+            text,
+            count=1,
+            flags=re.DOTALL,
+        )
+        text = re.sub(
+            r"(<!-- Total Contributions range -->.*?<text[^>]*>\s*)[^<\n]+(\s*</text>)",
+            rf"\g<1>Jan 1, {year} - Present\g<2>",
+            text,
+            count=1,
+            flags=re.DOTALL,
+        )
+    return text
+
+
+def fetch_and_save_card(card: dict, year: int, yearly: dict[str, int] | None) -> bool:
     name = card["name"]
     target = ASSETS_DIR / card["filename"]
     required_markers = card["required_markers"]
@@ -306,7 +342,8 @@ def fetch_and_save_card(card: dict) -> bool:
                 else:
                     ok, reason = validate_svg(text, required_markers)
                     if ok:
-                        normalized_bytes = (text.rstrip("\n") + "\n").encode("utf-8")
+                        processed = postprocess_svg(card["filename"], text, year, yearly)
+                        normalized_bytes = (processed.rstrip("\n") + "\n").encode("utf-8")
                         ASSETS_DIR.mkdir(parents=True, exist_ok=True)
                         if target.exists() and target.read_bytes() == normalized_bytes:
                             print(f"[unchanged] {name} ({target.relative_to(ROOT_DIR)})")
@@ -360,7 +397,7 @@ def main() -> int:
     failures = 0
     for card in build_cards(display_name, year):
         try:
-            if fetch_and_save_card(card):
+            if fetch_and_save_card(card, year, yearly):
                 changed = True
         except Exception as exc:
             print(f"[error] {exc}", file=sys.stderr)
