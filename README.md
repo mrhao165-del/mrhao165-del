@@ -7,9 +7,11 @@
 <br/>
 
 <p>
+  <!-- STATS:REPOS:START -->
   <a href="https://github.com/mrhao165-del?tab=repositories">
-    <img src="https://img.shields.io/badge/Repositories-8-7aa2f7?style=flat-square&logo=github&logoColor=white" alt="Repositories" />
+    <img src="https://img.shields.io/badge/Repositories-9-7aa2f7?style=flat-square&logo=github&logoColor=white" alt="Repositories" />
   </a>
+  <!-- STATS:REPOS:END -->
   <img src="https://img.shields.io/badge/Focus-LLM_Systems_%7C_Data_Engineering-9ece6a?style=flat-square" alt="Focus" />
   <img src="https://img.shields.io/badge/Location-Ho_Chi_Minh_City%2C_VN-bb9af7?style=flat-square" alt="Location" />
 </p>
@@ -81,6 +83,15 @@ I am an **AI & Data Systems Engineer** based in Ho Chi Minh City, focused on bui
 <table>
   <tr>
     <td width="50%" valign="top">
+      <a href="https://github.com/mrhao165-del/findoc-vlm"><b>FinDoc-VLM</b></a><br/>
+      <sub>Multimodal Financial Document Intelligence &amp; LLMOps Platform (VN30 / VAS)</sub>
+      <ul>
+        <li>Post-trained <code>Qwen2.5-VL-7B</code> (<code>SFT + DPO</code>, AWQ) on <b>vLLM + XGrammar</b> (<code>Field F1: 0.6771</code>, <code>TEDS: 0.9087</code>) with deterministic VAS accounting verification &amp; 24/7 Modal live demo.</li>
+        <li>Multimodal retrieval (<code>Docling</code> + <code>BGE-M3</code> ONNX INT8 / <code>ColQwen2</code>) across <b>103,538</b> Qdrant INT8 chunks, pre-filtered <b>Redis RediSearch</b> semantic cache &amp; Langfuse tracing.</li>
+        <li><b>Stack:</b> Python, FastAPI, vLLM, Qdrant, Redis Stack, Helm/K8s, Terraform, Modal.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
       <a href="https://github.com/mrhao165-del/omninews-ai"><b>OmniNews AI</b></a><br/>
       <sub>Cross-Lingual (VI/EN) Real-Time News Intelligence &amp; Corrective Multi-Agent RAG</sub>
       <ul>
@@ -89,6 +100,8 @@ I am an **AI & Data Systems Engineer** based in Ho Chi Minh City, focused on bui
         <li><b>Stack:</b> Python, LangGraph, FastAPI, Qdrant, Next.js 15, shadcn/ui.</li>
       </ul>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="https://github.com/mrhao165-del/vietnamese-labor-law-assistant"><b>Vietnamese Labor Law AI Assistant (v2.0)</b></a><br/>
       <sub>Source-Grounded Legal Q&amp;A, Decision Support &amp; Contract Analysis</sub>
@@ -98,8 +111,6 @@ I am an **AI & Data Systems Engineer** based in Ho Chi Minh City, focused on bui
         <li><b>Stack:</b> FastAPI, SQLite WAL, Alembic, React 18, TypeScript, Docker.</li>
       </ul>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <a href="https://github.com/mrhao165-del/aerometric-us-flight-bigdata"><b>AeroMetric — US Flight Big Data</b></a><br/>
       <sub>Large-Scale Aviation Performance Analytics (2016–2024)</sub>
@@ -109,6 +120,8 @@ I am an **AI & Data Systems Engineer** based in Ho Chi Minh City, focused on bui
         <li><b>Stack:</b> Apache Spark 4.0, PySpark, Parquet, JavaScript, HTML/CSS.</li>
       </ul>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="https://github.com/mrhao165-del/deepfake-detector"><b>Deepfake Detector</b></a><br/>
       <sub>Video-Level Deepfake Classification Prototype</sub>
@@ -118,9 +131,7 @@ I am an **AI & Data Systems Engineer** based in Ho Chi Minh City, focused on bui
         <li><b>Stack:</b> PyTorch, MediaPipe, Python, Flask, Jupyter.</li>
       </ul>
     </td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
+    <td width="50%" valign="top">
       <a href="https://github.com/mrhao165-del/customer-segmentation-clustering-thesis"><b>Customer Segmentation Clustering Thesis</b></a><br/>
       <sub>Comparative Study of Unsupervised Clustering Algorithms</sub>
       <ul>
@@ -135,12 +146,12 @@ I am an **AI & Data Systems Engineer** based in Ho Chi Minh City, focused on bui
 ### GitHub Analytics
 
 <div align="center">
-  <img height="175" src="https://github-stats-extended.vercel.app/api?username=mrhao165-del&show_icons=true&theme=tokyonight&hide_border=true&bg_color=1a1b27&title_color=7aa2f7&icon_color=bb9af7&text_color=c0caf5" alt="GitHub Stats" />
-  <img height="175" src="https://github-stats-extended.vercel.app/api/top-langs/?username=mrhao165-del&layout=compact&langs_count=8&theme=tokyonight&hide_border=true&bg_color=1a1b27&title_color=7aa2f7&text_color=c0caf5" alt="Top Languages" />
+  <img height="175" src="./assets/github-stats.svg" alt="GitHub Stats" />
+  <img height="175" src="./assets/top-langs.svg" alt="Top Languages" />
 </div>
 
 <div align="center">
-  <img src="https://streak-stats.demolab.com?user=mrhao165-del&theme=tokyonight&hide_border=true&background=1a1b27&stroke=24283b&ring=7aa2f7&fire=ff9e64&currStreakLabel=7aa2f7" alt="GitHub Streak" />
+  <img src="./assets/streak-stats.svg" alt="GitHub Streak" />
 </div>
 
 ---
