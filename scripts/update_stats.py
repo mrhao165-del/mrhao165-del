@@ -15,7 +15,9 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 README_PATH = ROOT_DIR / "README.md"
@@ -28,6 +30,8 @@ USER_AGENT = f"{USERNAME}-profile-updater/1.0"
 
 REPOS_START = "<!-- STATS:REPOS:START -->"
 REPOS_END = "<!-- STATS:REPOS:END -->"
+YEARLY_START = "<!-- STATS:YEARLY:START -->"
+YEARLY_END = "<!-- STATS:YEARLY:END -->"
 
 ERROR_SIGNATURES = (
     "something went wrong",
@@ -42,57 +46,69 @@ ERROR_SIGNATURES = (
     "504:",
 )
 
-CARDS = (
-    {
-        "name": "GitHub Stats",
-        "filename": "github-stats.svg",
-        "base_url": "https://github-stats-extended.vercel.app/api",
-        "params": {
-            "username": USERNAME,
-            "show_icons": "true",
-            "theme": "tokyonight",
-            "hide_border": "true",
-            "bg_color": "1a1b27",
-            "title_color": "7aa2f7",
-            "icon_color": "bb9af7",
-            "text_color": "c0caf5",
+
+def current_local_year() -> int:
+    try:
+        tz = ZoneInfo(TIMEZONE)
+    except ZoneInfoNotFoundError:
+        tz = timezone(timedelta(hours=7))
+    return datetime.now(tz).year
+
+
+def build_cards(display_name: str, year: int) -> tuple[dict, ...]:
+    return (
+        {
+            "name": f"GitHub Stats ({year})",
+            "filename": "github-stats.svg",
+            "base_url": "https://github-stats-extended.vercel.app/api",
+            "params": {
+                "username": USERNAME,
+                "show_icons": "true",
+                "commits_year": str(year),
+                "custom_title": f"{display_name}'s {year} GitHub Stats",
+                "theme": "tokyonight",
+                "hide_border": "true",
+                "bg_color": "1a1b27",
+                "title_color": "7aa2f7",
+                "icon_color": "bb9af7",
+                "text_color": "c0caf5",
+            },
+            "required_markers": ("Total Stars", f"Total Commits ({year})"),
         },
-        "required_markers": ("Total Stars", "Total Commits"),
-    },
-    {
-        "name": "Top Languages",
-        "filename": "top-langs.svg",
-        "base_url": "https://github-stats-extended.vercel.app/api/top-langs/",
-        "params": {
-            "username": USERNAME,
-            "layout": "compact",
-            "langs_count": "8",
-            "theme": "tokyonight",
-            "hide_border": "true",
-            "bg_color": "1a1b27",
-            "title_color": "7aa2f7",
-            "text_color": "c0caf5",
+        {
+            "name": "Top Languages",
+            "filename": "top-langs.svg",
+            "base_url": "https://github-stats-extended.vercel.app/api/top-langs/",
+            "params": {
+                "username": USERNAME,
+                "layout": "compact",
+                "langs_count": "8",
+                "theme": "tokyonight",
+                "hide_border": "true",
+                "bg_color": "1a1b27",
+                "title_color": "7aa2f7",
+                "text_color": "c0caf5",
+            },
+            "required_markers": ("Most Used Languages",),
         },
-        "required_markers": ("Most Used Languages",),
-    },
-    {
-        "name": "GitHub Streak",
-        "filename": "streak-stats.svg",
-        "base_url": "https://streak-stats.demolab.com",
-        "params": {
-            "user": USERNAME,
-            "theme": "tokyonight",
-            "hide_border": "true",
-            "background": "1a1b27",
-            "stroke": "24283b",
-            "ring": "7aa2f7",
-            "fire": "ff9e64",
-            "currStreakLabel": "7aa2f7",
-            "timezone": TIMEZONE,
+        {
+            "name": "GitHub Streak",
+            "filename": "streak-stats.svg",
+            "base_url": "https://streak-stats.demolab.com",
+            "params": {
+                "user": USERNAME,
+                "theme": "tokyonight",
+                "hide_border": "true",
+                "background": "1a1b27",
+                "stroke": "24283b",
+                "ring": "7aa2f7",
+                "fire": "ff9e64",
+                "currStreakLabel": "7aa2f7",
+                "timezone": TIMEZONE,
+            },
+            "required_markers": ("Total Contributions", "Current Streak"),
         },
-        "required_markers": ("Total Contributions", "Current Streak"),
-    },
-)
+    )
 
 
 def http_get(url: str, headers: dict[str, str] | None = None, timeout: int = 20) -> tuple[int, str, bytes]:
@@ -107,8 +123,7 @@ def http_get(url: str, headers: dict[str, str] | None = None, timeout: int = 20)
         return status, content_type, body
 
 
-def fetch_public_repo_count() -> int:
-    url = f"https://api.github.com/users/{urllib.parse.quote(USERNAME)}"
+def github_api_get_json(url: str) -> dict | list:
     headers = {"Accept": "application/vnd.github+json"}
     if GITHUB_TOKEN:
         headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
@@ -118,54 +133,136 @@ def fetch_public_repo_count() -> int:
         try:
             status, _, body = http_get(url, headers=headers, timeout=15)
             if status != 200:
-                raise RuntimeError(f"Unexpected HTTP {status} from GitHub API")
-            data = json.loads(body.decode("utf-8"))
-            count = data.get("public_repos")
-            if not isinstance(count, int) or count < 0:
-                raise ValueError(f"Invalid public_repos value: {count!r}")
-            return count
+                raise RuntimeError(f"Unexpected HTTP {status} from {url}")
+            return json.loads(body.decode("utf-8"))
         except Exception as exc:
             last_err = exc
             if attempt < 3:
                 time.sleep(2 * attempt)
-    raise RuntimeError(f"Failed to fetch public_repos for {USERNAME}: {last_err}")
+    raise RuntimeError(f"Failed to fetch {url}: {last_err}")
 
 
-def update_readme_repo_badge(repo_count: int) -> bool:
+def fetch_user_profile() -> tuple[str, int]:
+    url = f"https://api.github.com/users/{urllib.parse.quote(USERNAME)}"
+    data = github_api_get_json(url)
+    if not isinstance(data, dict):
+        raise ValueError("Unexpected user profile payload")
+    count = data.get("public_repos")
+    if not isinstance(count, int) or count < 0:
+        raise ValueError(f"Invalid public_repos value: {count!r}")
+    display_name = (data.get("name") or USERNAME).strip()
+    return display_name, count
+
+
+def fetch_yearly_metrics(year: int) -> dict[str, int]:
+    repos_url = f"https://api.github.com/users/{urllib.parse.quote(USERNAME)}/repos?per_page=100"
+    repos = github_api_get_json(repos_url)
+    if not isinstance(repos, list):
+        raise ValueError("Unexpected repos payload")
+
+    repos_this_year = sum(
+        1 for repo in repos if str(repo.get("created_at", "")).startswith(f"{year}-")
+    )
+    total_stars = sum(int(repo.get("stargazers_count") or 0) for repo in repos)
+
+    pr_query = urllib.parse.quote(
+        f"author:{USERNAME} type:pr created:{year}-01-01..{year}-12-31"
+    )
+    pr_data = github_api_get_json(f"https://api.github.com/search/issues?q={pr_query}")
+    prs_this_year = int(pr_data.get("total_count", 0)) if isinstance(pr_data, dict) else 0
+
+    contrib_url = (
+        f"https://github.com/users/{urllib.parse.quote(USERNAME)}/contributions"
+        f"?from={year}-01-01&to={year}-12-31"
+    )
+    last_err: Exception | None = None
+    contributions_this_year: int | None = None
+    for attempt in range(1, 4):
+        try:
+            status, _, body = http_get(contrib_url, timeout=15)
+            if status != 200:
+                raise RuntimeError(f"HTTP {status} from contributions calendar")
+            html = body.decode("utf-8", errors="replace")
+            match = re.search(
+                rf"<h2[^>]*>\s*([\d,]+)\s+contributions?\s+in\s+{year}\b",
+                html,
+                flags=re.IGNORECASE,
+            )
+            if not match:
+                raise ValueError(f"Could not locate {year} contribution count in calendar HTML")
+            contributions_this_year = int(match.group(1).replace(",", ""))
+            break
+        except Exception as exc:
+            last_err = exc
+            if attempt < 3:
+                time.sleep(2 * attempt)
+
+    if contributions_this_year is None:
+        raise RuntimeError(f"Failed to fetch {year} contributions: {last_err}")
+
+    return {
+        "year": year,
+        "contributions": contributions_this_year,
+        "repos": repos_this_year,
+        "prs": prs_this_year,
+        "stars": total_stars,
+    }
+
+
+def replace_marker_block(
+    content: str,
+    start_marker: str,
+    end_marker: str,
+    inner: str,
+) -> str:
+    pattern = re.compile(
+        rf"({re.escape(start_marker)})(.*?)({re.escape(end_marker)})",
+        flags=re.DOTALL,
+    )
+    if not pattern.search(content):
+        raise RuntimeError(f"Missing {start_marker} ... {end_marker} markers in {README_PATH}")
+    return pattern.sub(lambda m: f"{m.group(1)}{inner}{m.group(3)}", content, count=1)
+
+
+def update_readme_badges(repo_count: int | None, yearly: dict[str, int] | None) -> bool:
     raw_bytes = README_PATH.read_bytes()
     newline = "\r\n" if b"\r\n" in raw_bytes else "\n"
     content = raw_bytes.decode("utf-8")
+    updated = content
 
-    pattern = re.compile(
-        rf"({re.escape(REPOS_START)})(.*?)({re.escape(REPOS_END)})",
-        flags=re.DOTALL,
-    )
-    match = pattern.search(content)
-    if not match:
-        raise RuntimeError(
-            f"Missing {REPOS_START} ... {REPOS_END} markers in {README_PATH}"
+    if repo_count is not None:
+        repos_inner = (
+            f"{newline}"
+            f'  <a href="https://github.com/{USERNAME}?tab=repositories">{newline}'
+            f'    <img src="https://img.shields.io/badge/Repositories-{repo_count}-7aa2f7'
+            f'?style=flat-square&logo=github&logoColor=white" alt="Repositories" />{newline}'
+            f"  </a>{newline}"
+            f"  "
         )
+        updated = replace_marker_block(updated, REPOS_START, REPOS_END, repos_inner)
 
-    replacement_inner = (
-        f"{newline}"
-        f'  <a href="https://github.com/{USERNAME}?tab=repositories">{newline}'
-        f'    <img src="https://img.shields.io/badge/Repositories-{repo_count}-7aa2f7'
-        f'?style=flat-square&logo=github&logoColor=white" alt="Repositories" />{newline}'
-        f"  </a>{newline}"
-        f"  "
-    )
-    updated = pattern.sub(
-        lambda m: f"{m.group(1)}{replacement_inner}{m.group(3)}",
-        content,
-        count=1,
-    )
+    if yearly is not None:
+        y = yearly["year"]
+        yearly_inner = (
+            f"{newline}"
+            f'  <img src="https://img.shields.io/badge/{y}_Contributions-{yearly["contributions"]}-9ece6a'
+            f'?style=flat-square&logo=github&logoColor=white" alt="{y} Contributions" />{newline}'
+            f'  <img src="https://img.shields.io/badge/{y}_Repos-{yearly["repos"]}-7aa2f7'
+            f'?style=flat-square&logo=github&logoColor=white" alt="{y} Repos" />{newline}'
+            f'  <img src="https://img.shields.io/badge/{y}_PRs-{yearly["prs"]}-bb9af7'
+            f'?style=flat-square&logo=github&logoColor=white" alt="{y} PRs" />{newline}'
+            f'  <img src="https://img.shields.io/badge/Total_Stars-{yearly["stars"]}-e0af68'
+            f'?style=flat-square&logo=github&logoColor=white" alt="Total Stars" />{newline}'
+            f"  "
+        )
+        updated = replace_marker_block(updated, YEARLY_START, YEARLY_END, yearly_inner)
 
     if updated == content:
-        print(f"[unchanged] README Repositories badge already at {repo_count}")
+        print(f"[unchanged] README badges already up to date (repos={repo_count})")
         return False
 
     README_PATH.write_bytes(updated.encode("utf-8"))
-    print(f"[updated] README Repositories badge -> {repo_count}")
+    print(f"[updated] README badges (repos={repo_count}, yearly={yearly})")
     return True
 
 
@@ -238,18 +335,30 @@ def fetch_and_save_card(card: dict) -> bool:
 
 def main() -> int:
     changed = False
+    year = current_local_year()
+    display_name = USERNAME
+    repo_count: int | None = None
+    yearly: dict[str, int] | None = None
 
     try:
-        repo_count = fetch_public_repo_count()
-        if update_readme_repo_badge(repo_count):
-            changed = True
+        display_name, repo_count = fetch_user_profile()
     except Exception as exc:
-        print(f"[warning] Could not update repository count: {exc}", file=sys.stderr)
-        if not README_PATH.exists():
-            return 1
+        print(f"[warning] Could not fetch user profile: {exc}", file=sys.stderr)
+
+    try:
+        yearly = fetch_yearly_metrics(year)
+    except Exception as exc:
+        print(f"[warning] Could not fetch {year} metrics: {exc}", file=sys.stderr)
+
+    if repo_count is not None or yearly is not None:
+        try:
+            if update_readme_badges(repo_count, yearly):
+                changed = True
+        except Exception as exc:
+            print(f"[warning] Could not update README badges: {exc}", file=sys.stderr)
 
     failures = 0
-    for card in CARDS:
+    for card in build_cards(display_name, year):
         try:
             if fetch_and_save_card(card):
                 changed = True
