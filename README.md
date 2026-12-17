@@ -147,7 +147,7 @@ I am an **AI & Data Systems Engineer** based in Ho Chi Minh City, focused on bui
 
 <p align="center">
   <!-- STATS:YEARLY:START -->
-  <img src="https://img.shields.io/badge/2026_Contributions-234-9ece6a?style=flat-square&logo=github&logoColor=white" alt="2026 Contributions" />
+  <img src="https://img.shields.io/badge/2026_Contributions-235-9ece6a?style=flat-square&logo=github&logoColor=white" alt="2026 Contributions" />
   <img src="https://img.shields.io/badge/2026_Repos-9-7aa2f7?style=flat-square&logo=github&logoColor=white" alt="2026 Repos" />
   <img src="https://img.shields.io/badge/2026_PRs-8-bb9af7?style=flat-square&logo=github&logoColor=white" alt="2026 PRs" />
   <img src="https://img.shields.io/badge/Total_Stars-9-e0af68?style=flat-square&logo=github&logoColor=white" alt="Total Stars" />
